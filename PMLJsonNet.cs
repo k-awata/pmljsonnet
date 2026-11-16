@@ -13,17 +13,17 @@ namespace PMLJsonNet
     [PMLNetCallable()]
     public class PMLJsonNet
     {
-        private JToken token;
+        private JToken _token;
 
         [PMLNetCallable()]
         public PMLJsonNet()
         {
-            token = JValue.CreateNull();
+            _token = JValue.CreateNull();
         }
 
-        public PMLJsonNet(JToken t)
+        public PMLJsonNet(JToken token)
         {
-            token = t;
+            _token = token;
         }
 
         /// <summary>
@@ -39,12 +39,12 @@ namespace PMLJsonNet
         [PMLNetCallable()]
         public void Assign(PMLJsonNet that)
         {
-            token = that.token;
+            _token = that._token;
         }
 
         public override string ToString()
         {
-            return token.ToString(Formatting.None, null);
+            return _token.ToString(Formatting.None, null);
         }
 
         /// <summary>
@@ -56,7 +56,7 @@ namespace PMLJsonNet
         {
             try
             {
-                token = JToken.Parse(json);
+                _token = JToken.Parse(json);
             }
             catch (JsonReaderException ex)
             {
@@ -76,7 +76,7 @@ namespace PMLJsonNet
                 using (var sr = new StreamReader(Environment.ExpandEnvironmentVariables(filename)))
                 using (var reader = new JsonTextReader(sr))
                 {
-                    token = JToken.ReadFrom(reader);
+                    _token = JToken.ReadFrom(reader);
                 }
             }
             catch (JsonReaderException ex)
@@ -101,7 +101,7 @@ namespace PMLJsonNet
                     writer.Formatting = Formatting.Indented;
                     writer.Indentation = (int)indent;
                 }
-                token.WriteTo(writer, null);
+                _token.WriteTo(writer, null);
             }
         }
 
@@ -112,7 +112,7 @@ namespace PMLJsonNet
         [PMLNetCallable()]
         public string GetValueType()
         {
-            return token.Type.ToString();
+            return _token.Type.ToString();
         }
 
         /// <summary>
@@ -122,11 +122,11 @@ namespace PMLJsonNet
         [PMLNetCallable()]
         public string GetValue()
         {
-            if (token is JValue)
+            if (_token is JValue)
             {
-                return token.ToString();
+                return _token.ToString();
             }
-            return token.ToString(Formatting.None, null);
+            return _token.ToString(Formatting.None, null);
         }
 
         /// <summary>
@@ -136,7 +136,7 @@ namespace PMLJsonNet
         [PMLNetCallable()]
         public void SetValue(string val)
         {
-            token = new JValue(val);
+            _token = new JValue(val);
         }
 
         /// <summary>
@@ -146,7 +146,7 @@ namespace PMLJsonNet
         [PMLNetCallable()]
         public void SetValue(bool val)
         {
-            token = new JValue(val);
+            _token = new JValue(val);
         }
 
         /// <summary>
@@ -158,11 +158,11 @@ namespace PMLJsonNet
         {
             if ((int)val == val)
             {
-                token = new JValue((int)val);
+                _token = new JValue((int)val);
             }
             else
             {
-                token = new JValue(val);
+                _token = new JValue(val);
             }
         }
 
@@ -173,11 +173,11 @@ namespace PMLJsonNet
         [PMLNetCallable()]
         public double GetArraySize()
         {
-            if (token.Type == JTokenType.Null)
+            if (_token.Type == JTokenType.Null)
             {
                 return 0;
             }
-            if (token is JArray arr)
+            if (_token is JArray arr)
             {
                 return arr.Count;
             }
@@ -192,7 +192,7 @@ namespace PMLJsonNet
         [PMLNetCallable()]
         public PMLJsonNet GetArrayItem(double idx)
         {
-            if (token is JArray arr)
+            if (_token is JArray arr)
             {
                 return new PMLJsonNet(arr[(int)idx - 1]);
             }
@@ -206,13 +206,13 @@ namespace PMLJsonNet
         [PMLNetCallable()]
         public void AddArrayItem(PMLJsonNet that)
         {
-            if (token.Type == JTokenType.Null)
+            if (_token.Type == JTokenType.Null)
             {
-                token = new JArray();
+                _token = new JArray();
             }
-            if (token is JArray arr)
+            if (_token is JArray arr)
             {
-                arr.Add(that.token);
+                arr.Add(that._token);
                 return;
             }
             throw new PMLNetException(1000, 13, "This object data is not Array.");
@@ -226,11 +226,11 @@ namespace PMLJsonNet
         public Hashtable GetPropertyNames()
         {
             var result = new Hashtable();
-            if (token.Type == JTokenType.Null)
+            if (_token.Type == JTokenType.Null)
             {
                 return result;
             }
-            if (token is JObject obj)
+            if (_token is JObject obj)
             {
                 double idx = 1.0;
                 foreach (var p in obj.Properties())
@@ -250,7 +250,7 @@ namespace PMLJsonNet
         [PMLNetCallable()]
         public PMLJsonNet GetProperty(string name)
         {
-            if (token is JObject obj)
+            if (_token is JObject obj)
             {
                 return new PMLJsonNet(obj[name]);
             }
@@ -265,13 +265,13 @@ namespace PMLJsonNet
         [PMLNetCallable()]
         public void AddProperty(string name, PMLJsonNet that)
         {
-            if (token.Type == JTokenType.Null)
+            if (_token.Type == JTokenType.Null)
             {
-                token = new JObject();
+                _token = new JObject();
             }
-            if (token is JObject obj)
+            if (_token is JObject obj)
             {
-                obj.Add(name, that.token);
+                obj.Add(name, that._token);
                 return;
             }
             throw new PMLNetException(1000, 23, "This object data is not Object.");
