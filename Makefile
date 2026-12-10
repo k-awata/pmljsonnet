@@ -1,6 +1,6 @@
 CSPROJ := PMLJsonNet.csproj
 BIN := PMLJsonNet.dll
-VERS := E3D2.1 E3D3.1 UE4.0
+VERS := E3D2.1 E3D3.1 UE
 
 DIST_DIR := dist
 SRC := $(CSPROJ) $(wildcard *.cs)
